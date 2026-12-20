@@ -636,7 +636,7 @@ func setup() {
 // during bootstrapping.
 func mustLinkExternal(goos, goarch string, cgoEnabled bool) bool {
 	if goos == "openharmony" {
-		return true
+		return cgoEnabled
 	}
 	if cgoEnabled {
 		switch goarch {

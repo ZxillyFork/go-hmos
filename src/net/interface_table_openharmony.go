@@ -35,7 +35,10 @@ func openharmonyNetlinkMessages(proto uint16) ([]syscall.NetlinkMessage, error) 
 	for {
 		// Keep each buffer alive for the messages whose Data slices refer to it.
 		buf := make([]byte, 8192)
-		n, from, err := syscall.Recvfrom(s, buf, syscall.MSG_DONTWAIT)
+		// Wait for the kernel's dump response. A non-blocking receive can
+		// observe EAGAIN immediately after Sendto, making interface discovery
+		// fail intermittently on a busy device.
+		n, from, err := syscall.Recvfrom(s, buf, 0)
 		if err != nil {
 			return nil, os.NewSyscallError("recvfrom", err)
 		}
